@@ -1,0 +1,5 @@
+ALTER TABLE dealers
+    MODIFY subscription_type VARCHAR(20) DEFAULT 'BASIC';
+
+ALTER TABLE vehicles
+    MODIFY status VARCHAR(20) DEFAULT 'AVAILABLE';
