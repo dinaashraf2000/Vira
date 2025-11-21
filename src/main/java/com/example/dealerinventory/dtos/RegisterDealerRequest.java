@@ -8,10 +8,11 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class RegisterDealerRequest {
+
     @NotNull
-    private String tenantId;
-@NotNull
     private String name;
-@NotNull
+    @NotNull
     private String email;
+    @NotNull
+    private String password;
 }

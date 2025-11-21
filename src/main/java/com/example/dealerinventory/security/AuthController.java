@@ -1,14 +1,10 @@
-package com.example.dealerinventory.controllers;
+package com.example.dealerinventory.security;
 
-import com.example.dealerinventory.config.JwtConfig;
 import com.example.dealerinventory.dtos.DealerDto;
 import com.example.dealerinventory.dtos.JwtResponce;
 import com.example.dealerinventory.dtos.LoginDto;
-import com.example.dealerinventory.entities.Dealer;
 import com.example.dealerinventory.mappers.DealerMapper;
 import com.example.dealerinventory.repositories.DealerRepository;
-import com.example.dealerinventory.services.AuthService;
-import com.example.dealerinventory.services.JwtService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -16,7 +12,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -38,19 +33,21 @@ public class AuthController {
 
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken
                 (loginDto.getEmail(), loginDto.getPassword()));
-        var user=dealerRepository.findByEmail(loginDto.getEmail()).orElseThrow();
-        var accessToken = jwtService.generateAccessToken(user);
-        var refreshToken = jwtService.generateFreshToken(user);
+
+        var dealer=dealerRepository.findByEmail(loginDto.getEmail()).orElseThrow();
+        System.out.println(dealer);
+        var accessToken = jwtService.generateAccessToken(dealer);
+        var refreshToken = jwtService.generateFreshToken(dealer);
+        System.out.println("Password matches? " +
+                passwordEncoder.matches(loginDto.getPassword(),
+                        dealerRepository.findByEmail(loginDto.getEmail()).get().getPassword()));
         var cookie=new Cookie("refreshToken", refreshToken);
         cookie.setPath("/auth/refresh");
         cookie.setHttpOnly(true);
         cookie.setSecure(false);
         cookie.setMaxAge(jwtConfig.getRefreshTokenExpiration());
         response.addCookie(cookie);
-        System.out.println("Password matches? " +
-                passwordEncoder.matches(loginDto.getPassword(),
-                        dealerRepository.findByEmail(loginDto.getEmail()).get().getPassword()));
-
+        System.out.println(new JwtResponce(accessToken));
         return ResponseEntity.ok(new JwtResponce(accessToken));
 
     }

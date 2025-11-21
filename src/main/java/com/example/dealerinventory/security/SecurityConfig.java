@@ -1,9 +1,10 @@
-package com.example.dealerinventory.config;
+package com.example.dealerinventory.security;
 
 import com.example.dealerinventory.filters.JwtAuthentiicationFilter;
 
 import com.example.dealerinventory.filters.TenantIdFilter;
 import lombok.AllArgsConstructor;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -16,19 +17,15 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.HttpRequestHandler;
-
-import java.nio.file.AccessDeniedException;
 
 @Configuration
 @EnableWebSecurity
 @AllArgsConstructor
+@EnableConfigurationProperties(JwtConfig.class)
 public class SecurityConfig {
     private final UserDetailsService userDetailsService;
     private final JwtAuthentiicationFilter jwtAuthentiicationFilter;

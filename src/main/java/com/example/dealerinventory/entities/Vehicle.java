@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.math.BigDecimal;
 
@@ -15,12 +16,10 @@ import java.math.BigDecimal;
 @Table(name = "vehicles", schema = "vehiclestore")
 public class Vehicle {
     @Id
-    @ColumnDefault("(uuid())")
+    @UuidGenerator
     @Column(name = "id")
     private String id;
 
-    @Size(max = 100)
-    @NotNull
     @Column(name = "tenant_id")
     private String tenantId;
 
@@ -35,8 +34,8 @@ public class Vehicle {
     @Column(name = "price")
     private BigDecimal price;
 
-    @Size(max = 20)
+    @Enumerated(EnumType.STRING)
     @Column(name = "status")
-    private String status;
+    private Status status = Status.valueOf("AVAILABLE");
 
 }

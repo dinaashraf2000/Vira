@@ -1,37 +1,48 @@
 package com.example.dealerinventory.filters;
 
 import com.example.dealerinventory.context.TenantContext;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
-import org.hibernate.Session;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.HandlerInterceptor;
-import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.filter.OncePerRequestFilter;
 
+import java.io.IOException;
+
+@AllArgsConstructor
 @Component
-public class TenantFilterConfiguration implements HandlerInterceptor, WebMvcConfigurer {
-
-    @PersistenceContext
-    private EntityManager entityManager;
+public class TenantIdFilter extends OncePerRequestFilter {
+    private final TenantContext tenantContext;
 
     @Override
-    @Transactional
-    public boolean preHandle(jakarta.servlet.http.HttpServletRequest request,
-                             jakarta.servlet.http.HttpServletResponse response,
-                             Object handler) {
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain)
+            throws ServletException, IOException {
 
-        Session session = entityManager.unwrap(Session.class);
-        String tenantId = TenantContext.getTenantId();
-        if (tenantId != null) {
-            session.enableFilter("tenantFilter").setParameter("tenantId", tenantId);
+        // 1. استخراج رأس X-Tenant-Id
+        String tenantId = request.getHeader("X-Tenant-Id");
+
+        // 2. التحقق من وجوده
+        if (tenantId == null || tenantId.trim().isEmpty()) {
+            // فقدان الرأس => إرجاع خطأ 400
+            response.setStatus(HttpStatus.BAD_REQUEST.value());
+            response.setContentType("application/json");
+            // يمكنك إضافة جسم استجابة يوضح الخطأ
+            response.getWriter().write("{\"error\": \"Missing X-Tenant-Id header\"}");
+            return;
         }
-        return true;
-    }
 
-    @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(this);
+        tenantContext.setTenantId(tenantId);
+
+        try {
+            filterChain.doFilter(request, response);
+        }
+        finally {
+            tenantContext.clear();
+        }
     }
 }

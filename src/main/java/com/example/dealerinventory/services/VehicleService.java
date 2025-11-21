@@ -1,46 +1,47 @@
+package com.example.dealerinventory.services;// قم بالتأكد من استيراد الكلاسات التالية
+import com.example.dealerinventory.entities.Vehicle;
+import com.example.dealerinventory.repositories.VehicleRepository;
+import com.example.dealerinventory.security.AuthService;
+import jakarta.persistence.EntityManager;
+import lombok.AllArgsConstructor;
+import org.hibernate.Session;
+import org.hibernate.Filter;
+import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.List;
+
 @Service
+@AllArgsConstructor
 public class VehicleService {
 
-    // لحقن EntityManager للوصول إلى جلسة Hibernate
-    @PersistenceContext
-    private EntityManager entityManager;
+    private final EntityManager entityManager;
+    private final VehicleRepository vehicleRepository;
+    private final AuthService authService;
 
-    // لحقن الـ Repository لإجراء الاستعلام الفعلي
-    @Autowired
-    private VehicleRepository vehicleRepository;
 
-    /**
-     * جلب جميع المركبات المتاحة للمستأجر الحالي فقط.
-     */
-    public List<Vehicle> findVehiclesForCurrentTenant() {
-
-        // 1. جلب معرّف المستأجر من السياق
-        String currentTenantId = TenantContext.getCurrentTenantId();
-
-        // 2. الوصول لجلسة Hibernate
+    public List<Vehicle> getAllVehiclesForCurrentTenant() {
         Session session = entityManager.unwrap(Session.class);
-
-        // متغير لحفظ الفلتر المُمكّن (للتنظيف في finally)
         Filter filter = null;
+        List<Vehicle> vehicles = Collections.emptyList();
 
         try {
-            // 3. تفعيل فلتر قاعدة البيانات وتمرير القيمة
-            filter = session.enableFilter("tenantFilter")
-                    .setParameter("tenantId", currentTenantId)
-                    .validate();
 
-            // 4. استدعاء عملية JPA طبيعية (ستطبق التصفية تلقائيًا)
-            List<Vehicle> vehicles = vehicleRepository.findAll();
+            filter = session.enableFilter("tenantFilter");
+            filter.setParameter("tenantId", authService.getCurrentTenantId());
+            filter.validate();
+
+            vehicles = vehicleRepository.findAll();
 
             return vehicles;
 
+        } catch (Exception e) {
+            System.err.println("Error fetching vehicles with tenant filter: " + e.getMessage());
+            return Collections.emptyList();
         } finally {
-            // 5. التنظيف: تعطيل الفلتر عند الانتهاء (مهم جداً)
             if (filter != null) {
                 session.disableFilter("tenantFilter");
             }
         }
     }
-
-    // ... دوال خدمة أخرى
 }
