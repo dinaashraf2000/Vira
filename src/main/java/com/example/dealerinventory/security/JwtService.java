@@ -19,23 +19,24 @@ public class JwtService {
     private final JwtConfig jwtConfig;
 
     public String generateAccessToken(Dealer dealer) {
-
+        System.out.println("Generating access token for dealer: " + dealer);
         return generateToken(dealer, jwtConfig.getAccessTokenExpiration());
     }
 
     public String generateFreshToken(Dealer dealer) {
-
+        System.out.println("Generating fresh token for dealer: " + dealer);
         return generateToken(dealer, jwtConfig.getRefreshTokenExpiration());
     }
 
     private String generateToken(Dealer dealer, long tokenExpiration) {
         final String secret = jwtConfig.getSecret();
-
-        // CRITICAL FIX: Check if the secret is null or empty before calling .getBytes()
         if (secret == null || secret.isEmpty()) {
             throw new IllegalStateException("JWT secret key must be configured in JwtConfig and cannot be null or empty.");
         }
         String compact = Jwts.builder().setSubject(dealer.getId().toString())
+                .claim("Id", dealer.getId())
+                .claim("Email", dealer.getEmail())
+                .claim("subscriptionType", dealer.getSubscriptionType())
                 .setIssuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis()  + tokenExpiration * 1000))
                 .signWith(Keys.hmacShaKeyFor(jwtConfig.getSecret().getBytes()))
@@ -58,9 +59,7 @@ public class JwtService {
     public SubscriptionType getSubscriptionTypeFromToken(String token){
         return SubscriptionType.valueOf(getClaims(token).get("subscriptionType", String.class));
     }
-    public Status getStatusFromToken(String token){
-        return Status.valueOf(getClaims(token).get("status", String.class));
-    }
+
     private Claims getClaims(String token){
         return Jwts.parser()
                 .verifyWith(Keys.hmacShaKeyFor(jwtConfig.getSecret().getBytes()))

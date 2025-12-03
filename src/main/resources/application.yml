@@ -9,15 +9,12 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jwt:
-    secret: JWT_SECRET=B?E(H+MbQeThWmZq4t7w9z$C&F)J@NcRfUjXn2r5u8x/A%D*G-KaPdSgVkYp3s6v
+    secret: ${JWT_SECRET}
     accessTokenExpiration: 900
     refreshTokenExpiration: 604800
 
 
 
-
-server:
-  port: 8081
 
 logging:
   level:

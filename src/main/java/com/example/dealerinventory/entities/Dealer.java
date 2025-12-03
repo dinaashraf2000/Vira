@@ -1,5 +1,7 @@
 package com.example.dealerinventory.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -21,11 +23,11 @@ public class Dealer implements TenantAware {
     // هذا يحل مشكلة "must be manually assigned".
     @Id
     @UuidGenerator // يستخدم استراتيجية UUID الخاصة بـ Hibernate
-    @Column(name = "id", updatable = false, nullable = false)
+    @Column(name = "id")
     private String id;
 
     // حقل المستأجر: يتم تعيينه بواسطة TenantInterceptor
-    @Column(name = "tenant_id", nullable = false, updatable = false)
+    @Column(name = "tenant_id")
     private String tenantId;
 
     @Column(name = "name")
@@ -42,6 +44,7 @@ public class Dealer implements TenantAware {
     private SubscriptionType subscriptionType= SubscriptionType.valueOf("BASIC");
 
     @OneToMany(mappedBy = "dealer")
+    @JsonManagedReference("dealer-vehicles")
     private Set<Vehicle> vehicles = new LinkedHashSet<>();
 
     // تنفيذ TenantAware

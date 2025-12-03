@@ -1,5 +1,6 @@
 package com.example.dealerinventory.entities;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -25,6 +26,7 @@ public class Vehicle {
 
     @ManyToOne
     @JoinColumn(name = "dealer_id")
+    @JsonBackReference("dealer-vehicles-link")
     private Dealer dealer;
 
 

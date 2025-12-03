@@ -20,7 +20,7 @@ public class VehicleDto {
 
     private BigDecimal price;
 
-    private Dealer dealerId;
+    private String dealerId;
 
     private Status status ;
 }

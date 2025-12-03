@@ -39,11 +39,10 @@ public class JwtAuthentiicationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request,response);
             return;
         }
-        var userId = jwtService.getDealerIdFromToken(token);
+        var dealerId = jwtService.getDealerIdFromToken(token);
         var subscriptionType = jwtService.getSubscriptionTypeFromToken(token);
-        var status=jwtService.getStatusFromToken(token);
         var authentication = new UsernamePasswordAuthenticationToken(
-                userId
+                dealerId
                 ,null
                 , List.of(new SimpleGrantedAuthority("SubscriptionType_"+ subscriptionType))
         );
